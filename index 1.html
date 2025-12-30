@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>Nossa História ❤️</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+* { box-sizing: border-box; }
+
+html, body {
+  width: 100%;
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  font-family: 'Arial', sans-serif;
+
+  /* COR BASE (impede o branco) */
+  background-color: #120000;
+
+  /* FUNDO ROMÂNTICO */
+  background-image:
+    radial-gradient(circle at top, rgba(255, 90, 90, 0.35), rgba(18, 0, 0, 0.9) 70%),
+    radial-gradient(circle at bottom, rgba(160, 0, 0, 0.6), rgba(18, 0, 0, 1) 75%),
+    linear-gradient(180deg, #2b0000, #080000);
+
+  color: #fff;
+  overflow: hidden;
+}
+
+/* ---------- TELA INICIAL ---------- */
+.start {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  z-index: 10;
+}
+
+.start img {
+  width: 220px;
+  height: 220px;
+  object-fit: cover;
+  border-radius: 20px;
+  margin-bottom: 20px;
+  box-shadow: 0 10px 40px rgba(0,0,0,.6);
+}
+
+.start h1 {
+  margin: 0;
+}
+
+.start p {
+  opacity: .7;
+  margin: 6px 0 20px;
+}
+
+.start button {
+  padding: 14px 34px;
+  border-radius: 30px;
+  border: none;
+  font-size: 18px;
+  background: #1db954;
+  color: #000;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+/* ---------- APP ---------- */
+.app {
+  display: none;
+  height: 100vh;
+  padding: 16px;
+  flex-direction: column;
+}
+
+.photos {
+  flex: 1;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: 1fr 1fr;
+  gap: 10px;
+}
+
+.photo {
+  border-radius: 18px;
+  background-size: cover;
+  background-position: center;
+  opacity: 0;
+  transform: scale(1.1);
+  transition: all 1.2s ease;
+}
+
+.photo.show {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.story-text {
+  font-size: 22px;
+  text-align: center;
+  margin: 14px 0 6px;
+  opacity: 0;
+  transition: opacity 1s ease;
+}
+
+.story-text.show {
+  opacity: 1;
+}
+
+.lyric {
+  font-size: 15px;
+  opacity: .7;
+  text-align: center;
+  min-height: 22px;
+}
+
+/* ---------- CORAÇÕES ---------- */
+.heart {
+  position: fixed;
+  bottom: -20px;
+  color: rgba(255, 100, 150, .7);
+  animation: float 6s linear forwards;
+  pointer-events: none;
+}
+
+@keyframes float {
+  to {
+    transform: translateY(-110vh);
+    opacity: 0;
+  }
+}
+
+audio { display: none; }
+</style>
+</head>
+
+<body>
+
+<!-- TELA INICIAL -->
+<div class="start" id="start">
+  <img src="foto6.jpeg" alt="Nossa foto">
+  <h1>Minha melhor escolha</h1><h4>(MY BEST CHOICE)</h4>
+  <p>Amanda e Lucas</p>
+  <button onclick="start()">▶ Ver nossa história</button>
+</div>
+
+<!-- APP -->
+<div class="app" id="app">
+  <div class="photos" id="photos"></div>
+  <div class="story-text show" id="storyText"></div>
+  <div class="lyric" id="lyric"></div>
+</div>
+
+<audio id="music" src="vagalumes.mp3"></audio>
+
+<script>
+/* ===== DADOS ===== */
+
+const lyrics = [
+{ time: 12, text: "Vou caçar mais de um milhão de vagalumes por aí"},
+{ time: 16, text: "Pra te ver sorrir eu posso colorir o céu de outra cor"},
+{ time: 23, text: "Eu só quero amar você e quando amanhecer"},
+{ time: 30, text: "Eu quero acordar do seu lado"},
+{ time: 33, text: "Vou escrever mais de um milhão de canções pra você ouvir"},
+{ time: 36, text: "Que meu amor é teu, teu sorriso me faz sorrir"},
+{ time: 39, text: "Eu vou de Marte até a Lua, cê sabe, já tô na tua"},
+{ time: 41, text: "E não cabe tanta saudade, essa verdade nua e crua"},
+{ time: 44, text: "Eu sei o que eu faço, nosso caminho, eu traço"},
+{ time: 47, text: "Um casal fora da lei, ocupando o mesmo espaço"},
+{ time: 50, text: "Se eu tô contigo, não ligo se o Sol não aparecer"},
+{ time: 52, text: "É que não faz sentido caminhar sem dar a mão pra você"},
+{ time: 55, text: "Teu sonho impossível vai ser realidade"},
+{ time: 58, text: "Sei que o mundo tá terrível"},
+{ time: 61, text: "Mas não vai ser a maldade que"},
+{ time: 64, text: "Vai me tirar de você, eu faço você ver"},
+{ time: 66, text: "Pra tu sorrir, eu faço o mundo inteiro saber que eu"},
+{ time: 73, text: "Vou caçar mais de um milhão de vagalumes por aí"},
+{ time: 77, text: "Pra te ver sorrir, eu posso colorir o céu de outra cor"},
+{ time: 81, text: "Eu só quero amar você e quando amanhecer"},
+{ time: 84, text: "Eu quero acordar do seu lado"},
+{ time: 88, text: "Pra ter o teu sorriso, eu descubro o paraíso"},
+{ time: 90, text: "É só ver sua boca que eu perco o juízo por inteiro"},
+{ time: 94, text: "Sentimento verdadeiro, eu e você"},
+{ time: 96, text: "Ao som de Janelle Monáe, vem, deixa acontecer"},
+{ time: 98, text: "E me abraça, que o tempo não passa quando cê tá perto"},
+{ time: 101, text: "Dá a mão e vem comigo, que eu vejo como eu tô certo"},
+{ time: 104, text: "Eu digo que te amo, cê pede algo impossível"},
+{ time: 107, text: "Levanta da sua cama, hoje o céu está incrível (incrível)"},
+{ time: 112, text: "Vou caçar mais de um milhão de vagalumes por aí"},
+{ time: 119, text: "E pra te ver sorrir, eu posso colorir o céu de outra cor"},
+{ time: 124, text: "Eu só quero amar você e quando amanhecer"},
+{ time: 131, text: "Eu quero acordar do seu lado"},
+{ time: 135, text: "Faço dos teus braços um lugar mais seguro"},
+{ time: 137, text: "Procurei paz em outro abraço, eu não achei, eu juro"},
+{ time: 140, text: "Saio do compasso, passo apuros, o que vier"},
+{ time: 143, text: "Abro a janela pra que você possa ver"},
+{ time: 146, text: "Vou caçar mais de um milhão de vagalumes por aí"},
+{ time: 152, text: "Pra te ver sorrir, eu posso colorir o céu de outra cor"},
+{ time: 156, text: "Eu só quero amar você e quando amanhecer"},
+{ time: 164, text: "Eu quero acordar do seu lado"},
+{ time: 172, text: ""}
+];
+
+const stories = [
+  {
+    start: 0,
+    text: "Eu ainda lembro como se fosse hoje, aquela noite fria que te chamei pra sair, noite essa que demos nosso primeiro beijo... e tomamos nossa primeira multa juntos.",
+    photos: ["foto1.jpg"]
+  },
+  {
+    start: 15,
+    text: "Desde o começo, sempre soube que seria você. Pedi pra Deus me dar um sinal se fossemos dar certo, — Ele respondeu.",
+    photos: ["foto2.jpeg"]
+  },
+  {
+    start: 30,
+    text: "Você é uma mulher incrível, dedicada, trabalhadora, centrada, de opinião forte e, se já não bastasse todas essas qualidades, você é maravilhosa.",
+    photos: ["foto3.jpeg"]
+  },
+  {
+    start: 45,
+    text: "Você sempre fechou comigo. Estamos crescendo juntos, um apoiando o outro, e assim estamos conquistando nossas coisas.",
+    photos: ["foto4.jpeg"]
+  },
+  {
+    start: 60,
+    text: "Seu amor e sua opinião/apoio são essenciais para mim, em tudo que eu faço. É muito mais fácil correr quando eu sei que você está comigo desde o primeiro passo.",
+    photos: ["foto5.jpeg"]
+  },
+  {
+    start: 75,
+    text: "Quando a nossa casa ficar pronta, você nunca mais vai dormir sozinha, eu não vou deixar. Nem tente.",
+    photos: ["foto6.jpeg"]
+  },
+  {
+    start: 90,
+    text: "Eu amo cada parte de nós. Desde os melhores momentos, em que estamos bem, até os momentos que estamos em conflito, pois sei que essas situações sempre são resolvidas na conversa.",
+    photos: ["foto7.jpeg"]
+  },
+  {
+    start: 105,
+    text: "Espero que você saiba que sempre estarei aqui — por você e por nós. E que enquanto eu estiver vivo, te protegerei de todo o mal do mundo.",
+    photos: ["foto8.jpeg"]
+  },
+  {
+    start: 120,
+    text: "Enquanto eu estiver vivo, você nunca ficará sozinha.",
+    photos: ["foto9.jpeg"]
+  },
+  {
+    start: 135,
+    text: "Você sempre terá um marido que te colocará em primeiro lugar.",
+    photos: ["foto10.jpeg"]
+  },
+  {
+    start: 150,
+    text: "Nossos filhos terão um pai que os protegerá tanto quanto protege você. Você nunca precisará se preocupar com isso — a não ser quando eu estiver amassando eles no Jiu-Jitsu.",
+    photos: ["foto11.jpeg"]
+  },
+  {
+    start: 165,
+    text: "É difícil colocar tudo que eu sinto por você em palavras, então receba esse presente como parte da explicação. Eu te amo demais!",
+    photos: ["foto12.jpeg"]
+  }
+];
+
+/* ===== ESTADO ===== */
+
+let lyricIndex = 0;
+let storyIndex = -1;
+let manualOverride = false;
+let appStarted = false;
+
+const audio = document.getElementById("music");
+const lyricEl = document.getElementById("lyric");
+const storyText = document.getElementById("storyText");
+const photosEl = document.getElementById("photos");
+
+/* ===== START ===== */
+
+function start() {
+  document.getElementById("start").style.display = "none";
+  document.getElementById("app").style.display = "flex";
+  audio.play();
+  heartInterval();
+  appStarted = true;
+}
+
+/* ===== SINCRONIA COM A MÚSICA ===== */
+
+audio.addEventListener("timeupdate", () => {
+  const t = audio.currentTime;
+
+  /* Letras */
+  if (lyricIndex < lyrics.length - 1 && t >= lyrics[lyricIndex + 1].time) {
+    lyricIndex++;
+    lyricEl.textContent = lyrics[lyricIndex].text;
+  }
+
+  /* Stories automáticos (somente se NÃO estiver manual) */
+if (!manualOverride) {
+  if (
+    storyIndex < stories.length - 1 &&
+    t >= stories[storyIndex + 1].start
+  ) {
+    storyIndex++;
+    loadStory(stories[storyIndex]);
+  }
+}
+
+});
+/* ===== LOAD STORY ===== */
+
+function loadStory(story) {
+  storyText.classList.remove("show");
+
+  setTimeout(() => {
+    storyText.textContent = story.text;
+    storyText.classList.add("show");
+  }, 400);
+
+  photosEl.innerHTML = "";
+
+  story.photos.forEach((src, i) => {
+    const div = document.createElement("div");
+    div.className = "photo";
+    div.style.backgroundImage = `url(${src})`;
+    photosEl.appendChild(div);
+
+    setTimeout(() => {
+      div.classList.add("show");
+    }, i * 300);
+  });
+}
+
+/* ===== STORY MANUAL ===== */
+
+function nextStory() {
+  if (storyIndex < stories.length - 1) {
+    manualOverride = true;
+    storyIndex++;
+    loadStory(stories[storyIndex]);
+
+    /* depois de alguns segundos, volta pro automático */
+    setTimeout(() => {
+      manualOverride = false;
+    }, 8000);
+  }
+}
+
+/* Clique em qualquer lugar da tela */
+document.body.addEventListener("click", () => {
+  if (!appStarted) return;
+  nextStory();
+});
+
+/* ===== CORAÇÕES ===== */
+
+function heartInterval() {
+  setInterval(() => {
+    const h = document.createElement("div");
+    h.className = "heart";
+    h.textContent = "❤️";
+    h.style.left = Math.random() * 100 + "vw";
+    h.style.fontSize = 12 + Math.random() * 20 + "px";
+    document.body.appendChild(h);
+
+    setTimeout(() => h.remove(), 6000);
+  }, 700);
+}
+
+/* ===== INIT ===== */
+
+lyricEl.textContent = lyrics[0].text;
+</script>
+
+</body>
+</html>
